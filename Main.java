@@ -1,5 +1,7 @@
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
@@ -28,5 +30,27 @@ public class Main {
 
         System.out.println("\nRésultat :");
         System.out.println(resultat);
+
+        Depot<Medicament> depotMedicaments = new Depot<>();
+        depotMedicaments.ajouter(m1);
+        depotMedicaments.ajouter(m2);
+        depotMedicaments.supprimer(m1);
+
+        Depot<Client> depotClients = new Depot<>();
+        Client c1 = new Client(1, "Alami", "Sara", "0600000001");
+        depotClients.ajouter(c1);
+
+        Depot<Commande> depotCommandes = new Depot<>();
+        Commande cmd1 = new Commande(1, LocalDateTime.now(), new BigDecimal("45.00"), "EN_COURS", null, c1, new ArrayList<>());
+        depotCommandes.ajouter(cmd1);
+
+        System.out.println("\nDépôt médicaments :");
+        System.out.println(depotMedicaments.obtenirTout());
+        System.out.println("Recherche médicaments en stock faible :");
+        System.out.println(depotMedicaments.rechercher(m -> m.getQuantiteStock() <= m.getSeuilAlerte()));
+        System.out.println("Dépôt clients :");
+        System.out.println(depotClients.obtenirTout());
+        System.out.println("Dépôt commandes :");
+        System.out.println(depotCommandes.obtenirTout());
     }
 }
