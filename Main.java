@@ -17,7 +17,6 @@ public class Main {
 
         List<Medicament> medicaments = Arrays.asList(m1, m2, m3, m4, m5, m1);
 
-
         List<Medicament> resultat = medicaments.stream()
                 .filter(m -> m.getQuantiteStock() <= m.getSeuilAlerte())
                 .distinct()
@@ -25,7 +24,11 @@ public class Main {
                 .toList();
 
         System.out.println("\nRésultat :");
-        System.out.println(resultat);
+        for (Medicament m : resultat) {
+            System.out.println(m.getId() + " - " + m.getNom()
+                    + " | Prix : " + m.getPrixVente()
+                    + " | Stock : " + m.getQuantiteStock());
+        }
 
         Depot<Medicament> depotMedicaments = new Depot<>();
         depotMedicaments.ajouter(m1);
@@ -43,13 +46,32 @@ public class Main {
         depotCommandes.ajouter(cmd1);
 
         System.out.println("\nDépôt médicaments :");
-        System.out.println(depotMedicaments.obtenirTout());
-        System.out.println("Recherche médicaments en stock faible :");
-        System.out.println(depotMedicaments.rechercher(m -> m.getQuantiteStock() <= m.getSeuilAlerte()));
-        System.out.println("Dépôt clients :");
-        System.out.println(depotClients.obtenirTout());
-        System.out.println("Dépôt commandes :");
-        System.out.println(depotCommandes.obtenirTout());
+        for (Medicament m : depotMedicaments.obtenirTout()) {
+            System.out.println(m.getId() + " - " + m.getNom()
+                    + " | Prix : " + m.getPrixVente()
+                    + " | Stock : " + m.getQuantiteStock());
+        }
+
+        System.out.println("\nRecherche médicaments en stock faible :");
+        for (Medicament m : depotMedicaments.rechercher(
+                med -> med.getQuantiteStock() <= med.getSeuilAlerte())) {
+            System.out.println(m.getNom() + " | Stock : " + m.getQuantiteStock());
+        }
+
+        System.out.println("\nDépôt clients :");
+        for (Client c : depotClients.obtenirTout()) {
+            System.out.println(c.getId() + " - " + c.getNom() + " " + c.getPrenom()
+                    + " | Téléphone : " + c.getTelephone());
+        }
+
+        System.out.println("\nDépôt commandes :");
+        for (Commande c : depotCommandes.obtenirTout()) {
+            System.out.println("Commande #" + c.getId()
+                    + " | Client : " + c.getClient().getNom() + " " + c.getClient().getPrenom()
+                    + " | Total : " + c.getMontantTotal()
+                    + " | Statut : " + c.getStatut());
+        }
+
         Thread threadStock = new Thread(() -> {
             for (Medicament medicament : resultat) {
                 System.out.println("Stock faible : " + medicament.getNom());
