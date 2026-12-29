@@ -1,14 +1,13 @@
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
 public class Main {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws InterruptedException {
 
         Medicament m1 = new Medicament(1, "Doliprane",new BigDecimal("25.00"), 50,LocalDate.of(2027, 5, 10), 10, null);
         Medicament m2 = new Medicament(2, "Amoxicilline",new BigDecimal("45.00"), 5,LocalDate.of(2027, 8, 15), 10, null);
@@ -20,13 +19,10 @@ public class Main {
 
 
         List<Medicament> resultat = medicaments.stream()
-                                                .filter(m -> m.getQuantiteStock() <= m.getSeuilAlerte())
-                                                .sorted(Comparator.comparingInt(Medicament::getQuantiteStock))
-                                                .distinct()
-                                                .skip(0)
-                                                .peek(m -> System.out.println("Stock faible : " + m.getNom()))
-                                                .limit(10)
-                                                .toList();
+                .filter(m -> m.getQuantiteStock() <= m.getSeuilAlerte())
+                .distinct()
+                .sorted(Comparator.comparingInt(Medicament::getQuantiteStock))
+                .toList();
 
         System.out.println("\nRésultat :");
         System.out.println(resultat);
@@ -41,7 +37,9 @@ public class Main {
         depotClients.ajouter(c1);
 
         Depot<Commande> depotCommandes = new Depot<>();
-        Commande cmd1 = new Commande(1, LocalDateTime.now(), new BigDecimal("45.00"), "EN_COURS", null, c1, new ArrayList<>());
+        LigneCommande ligne = new LigneCommande(1, m2.getPrixVente(), m2);
+        Commande cmd1 = new Commande(1, LocalDateTime.now(), m2.getPrixVente(),
+                "EN_COURS", null, c1, List.of(ligne));
         depotCommandes.ajouter(cmd1);
 
         System.out.println("\nDépôt médicaments :");
@@ -52,5 +50,18 @@ public class Main {
         System.out.println(depotClients.obtenirTout());
         System.out.println("Dépôt commandes :");
         System.out.println(depotCommandes.obtenirTout());
+        Thread threadStock = new Thread(() -> {
+            for (Medicament medicament : resultat) {
+                System.out.println("Stock faible : " + medicament.getNom());
+            }
+        }, "alertes-stock");
+
+        Thread threadFacture = new Thread(() -> GenerateurFacture.genererFacture(cmd1), "facture");
+
+        threadStock.start();
+        threadFacture.start();
+
+        threadStock.join();
+        threadFacture.join();
     }
 }

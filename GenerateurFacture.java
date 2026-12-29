@@ -1,19 +1,25 @@
-import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class GenerateurFacture {
 
     public static void genererFacture(Commande commande) {
-        File dossier = new File("factures");
-        if (!dossier.exists()) {
-            dossier.mkdirs();
+        Path dossier = Path.of("factures");
+        Path fichier = dossier.resolve("facture_" + commande.getId() + ".txt");
+
+        try {
+            Files.createDirectories(dossier);
+            ecrireFacture(commande, fichier);
+        } catch (IOException erreur) {
+            System.err.println("Erreur : " + erreur.getMessage());
         }
+    }
 
-        File fichier = new File(dossier, "facture_" + commande.getId() + ".txt");
-
-        try (PrintWriter ecrivain = new PrintWriter(new FileWriter(fichier))) {
+    private static void ecrireFacture(Commande commande, Path fichier) throws IOException {
+        try (PrintWriter ecrivain = new PrintWriter(Files.newBufferedWriter(fichier, StandardCharsets.UTF_8))) {
             ecrivain.println("Facture : " + commande.getId());
             ecrivain.println("Date : " + commande.getDateVente());
 
@@ -32,8 +38,9 @@ public class GenerateurFacture {
             }
 
             ecrivain.println("Total : " + commande.getMontantTotal());
-        } catch (IOException erreur) {
-            System.out.println("Erreur : " + erreur.getMessage());
+            if (ecrivain.checkError()) {
+                throw new IOException("Impossible d'écrire la facture " + fichier);
+            }
         }
     }
 }

@@ -1,0 +1,6 @@
+Facture : 1
+Date : 2026-12-29T11:21:24.825089600
+Client : Sara Alami
+Médicaments :
+Amoxicilline | Quantité : 1 | Prix : 45.00
+Total : 45.00
